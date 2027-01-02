@@ -2,7 +2,7 @@ import * as actualApiClient from '@actual-app/api';
 import fs from 'fs';
 import ActualApiService from './actual-api-service';
 import {
-  budgets, dataDir, password, serverURL,
+  budgets, dataDir, password, serverURL, sessionToken,
 } from './config';
 import StatsFetcher from './stats-fetcher';
 import MetricsRenderer from './metrics-renderer';
@@ -14,6 +14,7 @@ const actualApiService = new ActualApiService(
   dataDir,
   serverURL,
   password,
+  sessionToken,
 );
 
 const statsFetcher = new StatsFetcher(actualApiService);

@@ -2,8 +2,12 @@ import { APIAccountEntity, APICategoryEntity, APICategoryGroupEntity } from '@ac
 import { TransactionEntity } from '@actual-app/core/types/models';
 import { ActualApiServiceI, Budget, BudgetMonth } from './types';
 
+type ActualApiInitConfig =
+  | { dataDir: string; serverURL: string; password: string }
+  | { dataDir: string; serverURL: string; sessionToken: string };
+
 interface ActualApiClient {
-  init(config: { dataDir: string; serverURL: string; password: string }): Promise<unknown>;
+  init(config: ActualApiInitConfig): Promise<unknown>;
   shutdown(): Promise<void>;
   downloadBudget(syncId: string, opts?: { password?: string }): Promise<unknown>;
   getCategories(): Promise<unknown>;
@@ -24,18 +28,22 @@ class ActualApiService implements ActualApiServiceI {
 
   private readonly password: string;
 
+  private readonly sessionToken: string;
+
   constructor(
     actualApiClient: ActualApiClient,
     fs: typeof import('fs'),
     dataDir: string,
     serverURL: string,
     password: string,
+    sessionToken = '',
   ) {
     this.actualApiClient = actualApiClient;
     this.fs = fs;
     this.dataDir = dataDir;
     this.serverURL = serverURL;
     this.password = password;
+    this.sessionToken = sessionToken;
   }
 
   public async initializeApi(budget: Budget): Promise<void> {
@@ -43,11 +51,23 @@ class ActualApiService implements ActualApiServiceI {
       this.fs.mkdirSync(this.dataDir);
     }
 
-    await this.actualApiClient.init({
-      dataDir: this.dataDir,
-      serverURL: this.serverURL,
-      password: this.password,
-    });
+    const budgetToken = budget.sessionToken?.trim() ?? '';
+    const fallbackToken = this.sessionToken.trim();
+    const resolvedToken = budgetToken.length > 0 ? budgetToken : fallbackToken;
+
+    if (resolvedToken.length > 0) {
+      await this.actualApiClient.init({
+        dataDir: this.dataDir,
+        serverURL: this.serverURL,
+        sessionToken: resolvedToken,
+      });
+    } else {
+      await this.actualApiClient.init({
+        dataDir: this.dataDir,
+        serverURL: this.serverURL,
+        password: this.password,
+      });
+    }
 
     try {
       if (budget.e2ePassword) {
