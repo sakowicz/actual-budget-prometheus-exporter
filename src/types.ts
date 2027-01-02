@@ -10,6 +10,7 @@ export interface Budget {
   budgetId: string,
   e2ePassword: string | null,
   name: string,
+  sessionToken?: string | null,
 }
 
 export interface BudgetMonth {

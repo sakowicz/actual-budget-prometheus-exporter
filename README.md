@@ -63,12 +63,15 @@ services:
     environment:
       ACTUAL_SERVER_URL: http://actual_server:5006
       ACTUAL_PASSWORD: your_actual_password
+      #ACTUAL_SESSION_TOKEN: # optional. budget API key or session token (takes precedence over ACTUAL_PASSWORD; required when OpenID is enforced)
       ACTUAL_BUDGET_ID_1: your_actual_budget_id # This is the ID from Settings → Show advanced settings → Sync ID
       #ACTUAL_E2E_PASSWORD_1: # optional. required if you have E2E encryption
       #ACTUAL_BUDGET_NAME_1: # optional. this is custom name, helpful if you have multiple budgets. Will be added to prometheus label
+      #ACTUAL_SESSION_TOKEN_1: # optional. per-budget API key (overrides ACTUAL_SESSION_TOKEN and ACTUAL_PASSWORD for budget 1)
       # If you want to track multiple budgets, you can add more environment variables
       #ACTUAL_BUDGET_ID_2:
       #ACTUAL_E2E_PASSWORD_2:
       #ACTUAL_BUDGET_NAME_2:
+      #ACTUAL_SESSION_TOKEN_2:
       #NODE_TLS_REJECT_UNAUTHORIZED: 0
 ```
